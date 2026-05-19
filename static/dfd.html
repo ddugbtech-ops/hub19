@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProjectHub – Data Flow Diagrams</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #05050f;
+      --card: rgba(255,255,255,0.04);
+      --border: rgba(255,255,255,0.08);
+      --accent: #7c3aed;
+      --accent2: #06b6d4;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --glow: rgba(124,58,237,0.25);
+      --glow2: rgba(6,182,212,0.2);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Ambient gradient orbs */
+    body::before, body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::before {
+      width: 500px; height: 500px;
+      top: -100px; left: -100px;
+      background: var(--glow);
+    }
+    body::after {
+      width: 400px; height: 400px;
+      bottom: -80px; right: -80px;
+      background: var(--glow2);
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: relative; z-index: 10;
+      text-align: center;
+      padding: 60px 2rem 40px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      border: 1px solid rgba(6,182,212,0.3);
+      border-radius: 50px;
+      padding: 4px 14px;
+      margin-bottom: 16px;
+      background: rgba(6,182,212,0.06);
+    }
+    header h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff 0%, var(--accent2) 60%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+    }
+    header p {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    /* ── MAIN CONTENT ── */
+    main {
+      position: relative; z-index: 10;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 2rem 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+    }
+
+    /* ── SECTION CARD ── */
+    .dfd-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 40px;
+      backdrop-filter: blur(12px);
+      transition: box-shadow 0.3s ease, transform 0.3s ease;
+    }
+    .dfd-section:hover {
+      box-shadow: 0 0 40px var(--glow);
+      transform: translateY(-2px);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+    .level-badge {
+      flex-shrink: 0;
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+    .level-badge.l0 {
+      background: linear-gradient(135deg, var(--accent), #a855f7);
+      box-shadow: 0 4px 20px rgba(124,58,237,0.4);
+    }
+    .level-badge.l1 {
+      background: linear-gradient(135deg, var(--accent2), #3b82f6);
+      box-shadow: 0 4px 20px rgba(6,182,212,0.4);
+    }
+    .section-title h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .section-title p {
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    /* divider */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+      margin-bottom: 28px;
+    }
+
+    /* ── MERMAID WRAPPER ── */
+    .diagram-wrap {
+      background: rgba(0,0,0,0.3);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 20px;
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+    }
+    .diagram-wrap .mermaid {
+      min-width: 320px;
+    }
+
+    /* ── LEGEND ── */
+    .legend {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .legend-dot {
+      width: 10px; height: 10px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative; z-index: 10;
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      font-size: 0.8rem;
+      border-top: 1px solid var(--border);
+    }
+    footer span { color: var(--accent2); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="badge">System Design</div>
+    <h1>Data Flow Diagrams</h1>
+    <p>Visualizing how information moves through the <strong>ProjectHub</strong> system across all actors and processes.</p>
+  </header>
+
+  <main>
+
+    <!-- ── DFD LEVEL 0 ── -->
+    <div class="dfd-section">
+      <div class="section-header">
+        <div class="level-badge l0">L0</div>
+        <div class="section-title">
+          <h2>Level 0 — Context Diagram</h2>
+          <p>The highest-level view: ProjectHub as a single system interacting with its two external actors — Teacher and Student.</p>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="diagram-wrap">
+        <div class="mermaid">
+flowchart LR
+    Teacher[/"🧑‍🏫  Teacher"\]
+    Student[/"👨‍🎓  Student"\]
+    PH(["🔷 ProjectHub\nSystem"])
+
+    Teacher -- "Creates Projects\nViews Analytics\nReviews Submissions" --> PH
+    PH -- "Project Status\nStudent Progress\nEvaluation Summaries" --> Teacher
+
+    Student -- "Joins Projects & Groups\nSubmits Tasks & Files\nRates Peers\nSends Messages" --> PH
+    PH -- "Task Assignments\nGroup Details\nDeadlines & Updates" --> Student
+
+    style Teacher fill:#1e1b4b,stroke:#7c3aed,stroke-width:2px,color:#c4b5fd
+    style Student fill:#164e63,stroke:#06b6d4,stroke-width:2px,color:#a5f3fc
+    style PH fill:#1a0533,stroke:#a855f7,stroke-width:3px,color:#e9d5ff
+        </div>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#7c3aed"></div>External Entity (Teacher)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#06b6d4"></div>External Entity (Student)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#a855f7"></div>System Process</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#4b5563; border:1px solid #6b7280"></div>Data Flow (Arrows)</div>
+      </div>
+    </div>
+
+    <!-- ── DFD LEVEL 1 ── -->
+    <div class="dfd-section">
+      <div class="section-header">
+        <div class="level-badge l1">L1</div>
+        <div class="section-title">
+          <h2>Level 1 — Sub-Process Diagram</h2>
+          <p>Breaks the system into 6 core processes showing their data stores and how data flows between actors, processes, and storage.</p>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="diagram-wrap">
+        <div class="mermaid">
+flowchart TD
+    Teacher[/"🧑‍🏫 Teacher"\]
+    Student[/"👨‍🎓 Student"\]
+
+    P1(["1\nUser & Profile\nManagement"])
+    P2(["2\nProject\nManagement"])
+    P3(["3\nGroup\nManagement"])
+    P4(["4\nTask & Submission\nManagement"])
+    P5(["5\nCommunication\nManagement"])
+    P6(["6\nPeer\nEvaluation"])
+
+    D1[(D1: Users & Profiles)]
+    D2[(D2: Projects & Members)]
+    D3[(D3: Groups & Members)]
+    D4[(D4: Tasks & Submissions)]
+    D5[(D5: Messages)]
+    D6[(D6: Team Ratings)]
+
+    Teacher & Student -- "Registration / Credentials" --> P1
+    P1 -- "Auth Token / Profile Data" --> Teacher & Student
+    P1 <--> D1
+
+    Teacher -- "Project Details / Deadlines" --> P2
+    Student -- "Join Codes" --> P2
+    P2 -- "Project Info" --> Teacher & Student
+    P2 <--> D2
+
+    Student -- "Create / Join Group" --> P3
+    P3 -- "Group Assignments" --> Student
+    P3 <--> D3
+    D2 -.-> |Validate Project| P3
+
+    Teacher -- "Create / Assign Tasks" --> P4
+    Student -- "Task Updates / File Uploads" --> P4
+    P4 -- "Task Status / Files" --> Teacher & Student
+    P4 <--> D4
+    D3 -.-> |Validate Group| P4
+
+    Teacher & Student -- "Messages" --> P5
+    P5 -- "Chat History" --> Teacher & Student
+    P5 <--> D5
+    D2 -.-> |Validate Membership| P5
+
+    Student -- "Peer Ratings / Comments" --> P6
+    P6 -- "Evaluation Results" --> Teacher
+    P6 <--> D6
+    D3 -.-> |Validate Members| P6
+
+    style Teacher fill:#1e1b4b,stroke:#7c3aed,stroke-width:2px,color:#c4b5fd
+    style Student fill:#164e63,stroke:#06b6d4,stroke-width:2px,color:#a5f3fc
+    style P1 fill:#2d1b69,stroke:#8b5cf6,color:#ddd6fe
+    style P2 fill:#2d1b69,stroke:#8b5cf6,color:#ddd6fe
+    style P3 fill:#2d1b69,stroke:#8b5cf6,color:#ddd6fe
+    style P4 fill:#2d1b69,stroke:#8b5cf6,color:#ddd6fe
+    style P5 fill:#2d1b69,stroke:#8b5cf6,color:#ddd6fe
+    style P6 fill:#2d1b69,stroke:#8b5cf6,color:#ddd6fe
+    style D1 fill:#0c2340,stroke:#3b82f6,color:#93c5fd
+    style D2 fill:#0c2340,stroke:#3b82f6,color:#93c5fd
+    style D3 fill:#0c2340,stroke:#3b82f6,color:#93c5fd
+    style D4 fill:#0c2340,stroke:#3b82f6,color:#93c5fd
+    style D5 fill:#0c2340,stroke:#3b82f6,color:#93c5fd
+    style D6 fill:#0c2340,stroke:#3b82f6,color:#93c5fd
+        </div>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#7c3aed"></div>External Entity</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#8b5cf6"></div>Process (Circle)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#3b82f6"></div>Data Store</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#4b5563; border:1px dashed #9ca3af"></div>Validation Flow (Dashed)</div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    <p>ProjectHub System Design &nbsp;·&nbsp; <span>Data Flow Diagrams</span> &nbsp;·&nbsp; Generated 2026</p>
+  </footer>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      themeVariables: {
+        background: '#05050f',
+        primaryColor: '#2d1b69',
+        primaryTextColor: '#e2e8f0',
+        primaryBorderColor: '#8b5cf6',
+        lineColor: '#64748b',
+        secondaryColor: '#0c2340',
+        tertiaryColor: '#1e293b',
+        edgeLabelBackground: '#1e1b4b',
+        fontFamily: 'Inter, sans-serif',
+        fontSize: '13px'
+      },
+      flowchart: {
+        curve: 'basis',
+        padding: 20,
+        nodeSpacing: 50,
+        rankSpacing: 60
+      }
+    });
+  </script>
+</body>
+</html>

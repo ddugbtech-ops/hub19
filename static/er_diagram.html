@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ProjectHub — ER Diagram</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #ffffff;
+      color: #1e293b;
+      padding: 30px 40px;
+    }
+
+    @media print {
+      body { padding: 10px 15px; }
+      .no-print { display: none !important; }
+      @page { size: A4 landscape; margin: 10mm; }
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+      border-bottom: 2px solid #6366f1;
+      padding-bottom: 12px;
+    }
+    .header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #312e81;
+      letter-spacing: -0.5px;
+    }
+    .header p {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    /* Print hint */
+    .no-print {
+      text-align: center;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 20px;
+      font-size: 12px;
+      color: #4338ca;
+    }
+
+    /* ER Canvas */
+    .er-canvas {
+      position: relative;
+      width: 100%;
+      min-height: 620px;
+    }
+
+    /* Entity Cards */
+    .entity {
+      position: absolute;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+      border: 1px solid #e2e8f0;
+      font-size: 10px;
+      min-width: 150px;
+    }
+    .entity-header {
+      padding: 6px 10px;
+      font-weight: 700;
+      font-size: 11px;
+      color: #fff;
+      text-align: center;
+      letter-spacing: 0.3px;
+    }
+    .entity-body {
+      padding: 6px 10px;
+      background: #fff;
+    }
+    .entity-body .field {
+      display: flex;
+      justify-content: space-between;
+      padding: 2px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 9.5px;
+    }
+    .entity-body .field:last-child { border-bottom: none; }
+    .field-name { color: #334155; }
+    .field-type { color: #94a3b8; font-size: 9px; }
+    .badge {
+      display: inline-block;
+      font-size: 7.5px;
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 3px;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    .pk { background: #fef3c7; color: #92400e; }
+    .fk { background: #dbeafe; color: #1e40af; }
+
+    /* Colors per entity */
+    .clr-user .entity-header      { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+    .clr-profile .entity-header   { background: linear-gradient(135deg, #06b6d4, #0891b2); }
+    .clr-project .entity-header   { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+    .clr-group .entity-header     { background: linear-gradient(135deg, #6366f1, #4f46e5); }
+    .clr-pmember .entity-header   { background: linear-gradient(135deg, #60a5fa, #3b82f6); }
+    .clr-gmember .entity-header   { background: linear-gradient(135deg, #38bdf8, #0ea5e9); }
+    .clr-task .entity-header      { background: linear-gradient(135deg, #f97316, #ea580c); }
+    .clr-sub .entity-header       { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .clr-msg .entity-header       { background: linear-gradient(135deg, #22c55e, #16a34a); }
+    .clr-rating .entity-header    { background: linear-gradient(135deg, #ec4899, #db2777); }
+    .clr-psub .entity-header      { background: linear-gradient(135deg, #ef4444, #dc2626); }
+
+    /* Relationship lines - SVG */
+    .rel-svg {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .rel-line {
+      stroke: #94a3b8;
+      stroke-width: 1.2;
+      fill: none;
+    }
+    .rel-label {
+      font-size: 7.5px;
+      fill: #64748b;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Relationship Legend */
+    .legend {
+      margin-top: 20px;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 14px;
+    }
+    .legend h3 {
+      font-size: 12px;
+      color: #312e81;
+      margin-bottom: 8px;
+    }
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px 20px;
+      font-size: 9.5px;
+      color: #475569;
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .legend-line {
+      width: 20px; height: 0;
+      border-top: 1.5px solid #94a3b8;
+    }
+    .legend-1 { border-top-style: solid; }
+    .legend-n { border-top-style: dashed; }
+
+    /* Constraints table */
+    .constraints {
+      margin-top: 16px;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 14px;
+    }
+    .constraints h3 {
+      font-size: 12px;
+      color: #312e81;
+      margin-bottom: 8px;
+    }
+    .constraints table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.5px;
+    }
+    .constraints th {
+      text-align: left;
+      background: #f1f5f9;
+      padding: 4px 8px;
+      color: #334155;
+      font-weight: 600;
+    }
+    .constraints td {
+      padding: 4px 8px;
+      border-bottom: 1px solid #f1f5f9;
+      color: #475569;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>📐 ProjectHub — Entity-Relationship Diagram</h1>
+    <p>Database schema for ProjectHub (Django) &bull; core/models.py &bull; 11 Entities</p>
+  </div>
+
+  <div class="no-print">
+    💡 <strong>PDF बनाने के लिए:</strong> Ctrl + P दबाएं → Destination: "Save as PDF" → Layout: Landscape → Save
+  </div>
+
+  <div class="er-canvas" id="canvas">
+    <!-- SVG for relationship lines -->
+    <svg class="rel-svg" id="relSvg"></svg>
+
+    <!-- ═══ USER ═══ -->
+    <div class="entity clr-user" style="left:380px; top:0px;" id="e-user">
+      <div class="entity-header">User (auth)</div>
+      <div class="entity-body">
+        <div class="field"><span class="field-name">id <span class="badge pk">PK</span></span><span class="field-type">int</span></div>
+        <div class="field"><span class="field-name">username</span><span class="field-type">string</span></div>
+        <div class="field"><span class="field-name">email</span><span class="field-type">string</span></div>
+        <div class="field"><span class="field-name">password</span><span class="field-type">string</span></div>
+      </div>
+    </div>
+
+    <!-- ═══ USER PROFILE ═══ -->
+    <div class="entity clr-profile" style="left:620px; top:0px;" id="e-profile">
+      <div class="entity-header">UserProfile</div>
+      <div class="entity-body">
+        <div class="field"><span class="field-name">id <span class="badge pk">PK</span></span><span class="field-type">int</span></div>
+        <div class="field"><span class="field-name">user_id <span class="badge fk">FK</span></span><span class="field-type">int</span></div>
+        <div class="field"><span class="field-name">role</span><span class="field-type">teacher/student</span></div>
+        <div class="field"><span class="field-name">bio</span><span class="field-type">text</span></div>
+        <div class="field"><span class="field-name">department</span><span class="field-type">string</span></div>
+        <div class="field"><span class="field-name">major</span><span class="field-type">string</span></div>
+      </div>
+    </div>
+
+    <!-- ═══ PROJECT ═══ -->
+    <div class="entity clr-project" style="left:130px; top:160px;" id="e-project">
+      <div class="entity-header">Project</div>
+      <div class="entity-body">
+        <div class="field"><span class="field-name">id <span class="badge pk">PK</span></span><span class="field-type">int</span></div>
+        <div class="field"><span class="field-name">name</span><span class="field-type">string</span></div>
+        <div class="field"><span class="field-name">description</span><span class="field-type">text</span></div>
+        <div class="field"><span class="field-name">teacher_id <span class="badge fk">FK</span></span><span class="field-type">int</span></div>
+        <div class="field"><span class="field-name">join_code</span><span class="field-type">string (unique)</span></div>
+        <div class="field"><span class="field-name">deadline</span><span class="field-type">date</span></div>
+        <div class="field"><span class="field-name">created_at</span><span class="field-type">datetime</span></div>
+      </div>
+    </div>
+
+    <!-- ═══ GROUP ═══ -->
+    <div class="entity clr-group" style="left:580px; top:170px;" id="e-group">
+      <div class="entity-header">Group</div>
+      <div class="entity-body">
+        <div class="field"><span class="field-name">id <span class="badge pk">PK</span></span><span class="field-type">int</span></div>
+        <div class="field"><span class="field-name">project_id <span class="badge fk">FK</span></span><span class="field-type">int</span></div>
+        <div class="field"><span class="field-name">name</span><span class="field-type">string</span></div>
+        <div class="field"><span class="field-name">leader_id <span class="badge fk">FK</span></span><span class="field-type">int</span></div>
+        <div class="field"><span class="field-name">join_code</span><span class="field-type">string (unique)</span></div>
+      </div>
+    </div>
+
+    <!-- ═══ PROJECT MEMBER ═══ -->
+    <div class="entity clr-pmember" style="left:0px; top:360px;" id="e-pmember">
+      <div class="entity-header">ProjectMember</div>
+      <div class="entity-body">
+        <div class="field"><span class="field-name">id <span class="badge pk">PK</span></span><span class="field-type">int</span></div>
+        <div class="field"><span class="field-name">project_id <span class="badge fk">FK</span></span><span class="field-type">int</span></div>
+        <div class="field"><span class="field-name">student_id <span class="badge fk">FK</span></span><span class="field-type">int</span></div>
+      </div>
+    </div>
+
+    <!-- ═══ GROUP MEMBER ═══ -->
+    <div class="entity clr-gmember" style="left:780px; top:170px;" id="e-gmember">
+      <div class="entity-header">GroupMember</div>
+      <div class="entity-body">
+        <div class="field"><span class="field-name">id <span class="badge pk">PK</span></span><span class="field-type">int</span></div>
+        <div class="field"><span class="field-name">group_id <span class="badge fk">FK</span></span><span class="field-type">int</span></div>
+        <div class="field"><span class="field-name">student_id <span class="badge fk">FK</span></span><span class="field-type">int</span></div>
+      </div>
+    </div>
+
+    <!-- ═══ TASK ═══ -->
+    <div class="entity clr-task" style="left:350px; top:350px;" id="e-task">
+      <div class="entity-header">Task</div>
+      <div class="entity-body">
+        <div class="field"><span class="field-name">id <span class="badge pk">PK</span></span><span class="field-type">int</span></div>
+        <div class="field"><span class="field-name">project_id <span class="badge fk">FK</span></span><span class="field-type">int</span></div>
+        <div class="field"><span class="field-name">group_id <span class="badge fk">FK</span></span><span class="field-type">int</span></div>
+        <div class="field"><span class="field-name">assigned_to_id <span class="badge fk">FK</span></span><span class="field-type">int</span></div>
+        <div class="field"><span class="field-name">name</span><span class="field-type">string</span></div>
+        <div class="field"><span class="field-name">description</span><span class="field-type">text</span></div>
+        <div class="field"><span class="field-name">status</span><span class="field-type">enum</span></div>
+        <div class="field"><span class="field-name">deadline</span><span class="field-type">date</span></div>
+      </div>
+    </div>
+
+    <!-- ═══ SUBMISSION ═══ -->
+    <div class="entity clr-sub" style="left:170px; top:530px;" id="e-sub">
+      <div class="entity-header">Submission</div>
+      <div class="entity-body">
+        <div class="field"><span class="field-name">id <span class="badge pk">PK</span></span><span class="field-type">int</span></div>
+        <div class="field"><span class="field-name">task_id <span class="badge fk">FK</span></span><span class="field-type">int</span></div>
+        <div class="field"><span class="field-name">student_id <span class="badge fk">FK</span></span><span class="field-type">int</span></div>
+        <div class="field"><span class="field-name">file</span><span class="field-type">file</span></div>
+        <div class="field"><span class="field-name">description</span><span class="field-type">text</span></div>
+        <div class="field"><span class="field-name">submitted_at</span><span class="field-type">datetime</span></div>
+      </div>
+    </div>
+
+    <!-- ═══ PROJECT MESSAGE ═══ -->
+    <div class="entity clr-msg" style="left:0px; top:165px;" id="e-msg">
+      <div class="entity-header">ProjectMessage</div>
+      <div class="entity-body">
+        <div class="field"><span class="field-name">id <span class="badge pk">PK</span></span><span class="field-type">int</span></div>
+        <div class="field"><span class="field-name">project_id <span class="badge fk">FK</span></span><span class="field-type">int</span></div>
+        <div class="field"><span class="field-name">user_id <span class="badge fk">FK</span></span><span class="field-type">int</span></div>
+        <div class="field"><span class="field-name">content</span><span class="field-type">text</span></div>
+        <div class="field"><span class="field-name">created_at</span><span class="field-type">datetime</span></div>
+      </div>
+    </div>
+
+    <!-- ═══ TEAM RATING ═══ -->
+    <div class="entity clr-rating" style="left:770px; top:340px;" id="e-rating">
+      <div class="entity-header">TeamRating</div>
+      <div class="entity-body">
+        <div class="field"><span class="field-name">id <span class="badge pk">PK</span></span><span class="field-type">int</span></div>
+        <div class="field"><span class="field-name">group_id <span class="badge fk">FK</span></span><span class="field-type">int</span></div>
+        <div class="field"><span class="field-name">rater_id <span class="badge fk">FK</span></span><span class="field-type">int</span></div>
+        <div class="field"><span class="field-name">ratee_id <span class="badge fk">FK</span></span><span class="field-type">int</span></div>
+        <div class="field"><span class="field-name">contribution</span><span class="field-type">int (1-5)</span></div>
+        <div class="field"><span class="field-name">communication</span><span class="field-type">int (1-5)</span></div>
+        <div class="field"><span class="field-name">collaboration</span><span class="field-type">int (1-5)</span></div>
+        <div class="field"><span class="field-name">comment</span><span class="field-type">text</span></div>
+        <div class="field"><span class="field-name">created_at</span><span class="field-type">datetime</span></div>
+      </div>
+    </div>
+
+    <!-- ═══ PROJECT SUBMISSION ═══ -->
+    <div class="entity clr-psub" style="left:560px; top:480px;" id="e-psub">
+      <div class="entity-header">ProjectSubmission</div>
+      <div class="entity-body">
+        <div class="field"><span class="field-name">id <span class="badge pk">PK</span></span><span class="field-type">int</span></div>
+        <div class="field"><span class="field-name">project_id <span class="badge fk">FK</span></span><span class="field-type">int</span></div>
+        <div class="field"><span class="field-name">group_id <span class="badge fk">FK</span></span><span class="field-type">int</span></div>
+        <div class="field"><span class="field-name">student_id <span class="badge fk">FK</span></span><span class="field-type">int</span></div>
+        <div class="field"><span class="field-name">file</span><span class="field-type">file</span></div>
+        <div class="field"><span class="field-name">github_link</span><span class="field-type">url</span></div>
+        <div class="field"><span class="field-name">description</span><span class="field-type">text</span></div>
+        <div class="field"><span class="field-name">submitted_at</span><span class="field-type">datetime</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Relationship Lines drawn via JS -->
+  <script>
+    const svg = document.getElementById('relSvg');
+    const canvas = document.getElementById('canvas');
+
+    function getCenter(id) {
+      const el = document.getElementById(id);
+      const cr = el.getBoundingClientRect();
+      const cc = canvas.getBoundingClientRect();
+      return {
+        x: cr.left - cc.left + cr.width / 2,
+        y: cr.top - cc.top + cr.height / 2,
+        t: cr.top - cc.top,
+        b: cr.top - cc.top + cr.height,
+        l: cr.left - cc.left,
+        r: cr.left - cc.left + cr.width
+      };
+    }
+
+    function drawLine(id1, id2, label, cardinality) {
+      const a = getCenter(id1);
+      const b = getCenter(id2);
+
+      // find closest edges
+      let x1, y1, x2, y2;
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+
+      if (Math.abs(dx) > Math.abs(dy)) {
+        // horizontal dominant
+        if (dx > 0) { x1 = a.r; x2 = b.l; } else { x1 = a.l; x2 = b.r; }
+        y1 = a.y; y2 = b.y;
+      } else {
+        // vertical dominant
+        if (dy > 0) { y1 = a.b; y2 = b.t; } else { y1 = a.t; y2 = b.b; }
+        x1 = a.x; x2 = b.x;
+      }
+
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', x1);
+      line.setAttribute('y1', y1);
+      line.setAttribute('x2', x2);
+      line.setAttribute('y2', y2);
+      line.setAttribute('class', 'rel-line');
+      if (cardinality === 'N') line.setAttribute('stroke-dasharray', '4,3');
+      svg.appendChild(line);
+
+      // Cardinality markers
+      if (cardinality) {
+        const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        txt.setAttribute('x', x2 + (x1 - x2) * 0.15);
+        txt.setAttribute('y', y2 + (y1 - y2) * 0.15 - 4);
+        txt.setAttribute('class', 'rel-label');
+        txt.textContent = cardinality === '1' ? '1' : '1..*';
+        svg.appendChild(txt);
+
+        const txt2 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        txt2.setAttribute('x', x1 + (x2 - x1) * 0.15);
+        txt2.setAttribute('y', y1 + (y2 - y1) * 0.15 - 4);
+        txt2.setAttribute('class', 'rel-label');
+        txt2.textContent = '1';
+        svg.appendChild(txt2);
+      }
+
+      // Label
+      if (label) {
+        const lt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        lt.setAttribute('x', (x1 + x2) / 2);
+        lt.setAttribute('y', (y1 + y2) / 2 - 5);
+        lt.setAttribute('text-anchor', 'middle');
+        lt.setAttribute('class', 'rel-label');
+        lt.setAttribute('fill', '#6366f1');
+        lt.setAttribute('font-weight', '600');
+        lt.textContent = label;
+        svg.appendChild(lt);
+      }
+    }
+
+    // Resize SVG
+    svg.setAttribute('width', canvas.offsetWidth);
+    svg.setAttribute('height', canvas.offsetHeight + 50);
+
+    // Draw relationships
+    drawLine('e-user', 'e-profile', '1:1 has profile', '1');
+    drawLine('e-user', 'e-project', 'creates', 'N');
+    drawLine('e-user', 'e-group', 'leads', 'N');
+    drawLine('e-project', 'e-group', 'contains', 'N');
+    drawLine('e-project', 'e-pmember', 'has members', 'N');
+    drawLine('e-project', 'e-msg', 'has messages', 'N');
+    drawLine('e-project', 'e-task', 'has tasks', 'N');
+    drawLine('e-group', 'e-gmember', 'has members', 'N');
+    drawLine('e-group', 'e-rating', 'has ratings', 'N');
+    drawLine('e-group', 'e-psub', 'has submissions', 'N');
+    drawLine('e-task', 'e-sub', 'has submissions', 'N');
+  </script>
+
+  <!-- Legend & Constraints -->
+  <div class="legend">
+    <h3>📌 Relationships</h3>
+    <div class="legend-grid">
+      <div class="legend-item">User 1 ── 1 UserProfile</div>
+      <div class="legend-item">User 1 ── N Project (teacher creates)</div>
+      <div class="legend-item">User 1 ── N Group (leader)</div>
+      <div class="legend-item">Project 1 ── N Group</div>
+      <div class="legend-item">Project 1 ── N ProjectMember</div>
+      <div class="legend-item">Project 1 ── N Task</div>
+      <div class="legend-item">Project 1 ── N ProjectMessage</div>
+      <div class="legend-item">Project 1 ── N ProjectSubmission</div>
+      <div class="legend-item">Group 1 ── N GroupMember</div>
+      <div class="legend-item">Group 1 ── N Task</div>
+      <div class="legend-item">Group 1 ── N TeamRating</div>
+      <div class="legend-item">Group 1 ── N ProjectSubmission</div>
+      <div class="legend-item">Task 1 ── N Submission</div>
+      <div class="legend-item">User 1 ── N Submission</div>
+      <div class="legend-item">User 1 ── N TeamRating (rater & ratee)</div>
+    </div>
+  </div>
+
+  <div class="constraints">
+    <h3>🔒 Key Constraints</h3>
+    <table>
+      <tr><th>Type</th><th>Table</th><th>Fields</th></tr>
+      <tr><td>unique_together</td><td>ProjectMember</td><td>(project, student)</td></tr>
+      <tr><td>unique_together</td><td>GroupMember</td><td>(group, student)</td></tr>
+      <tr><td>unique_together</td><td>TeamRating</td><td>(group, rater, ratee)</td></tr>
+      <tr><td>unique</td><td>Project</td><td>join_code</td></tr>
+      <tr><td>unique</td><td>Group</td><td>join_code</td></tr>
+    </table>
+    <p style="margin-top:8px; font-size:9px; color:#94a3b8;">
+      ℹ️ TeamRating.average_score is a computed property (not stored): (contribution + communication + collaboration) / 3
+    </p>
+  </div>
+
+</body>
+</html>
